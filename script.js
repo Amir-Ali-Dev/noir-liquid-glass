@@ -1,17 +1,6 @@
-const root = document.documentElement;
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 if (canHover) {
-  let pointerFrame;
-  window.addEventListener('pointermove', (event) => {
-    if (pointerFrame) return;
-    pointerFrame = requestAnimationFrame(() => {
-      root.style.setProperty('--mx', `${event.clientX}px`);
-      root.style.setProperty('--my', `${event.clientY}px`);
-      pointerFrame = null;
-    });
-  }, { passive: true });
-
   document.querySelectorAll('[data-tilt]').forEach((card) => {
     let tiltFrame;
     card.addEventListener('pointermove', (event) => {
@@ -40,6 +29,16 @@ const revealObserver = new IntersectionObserver((entries) => {
 document.querySelectorAll('.reveal').forEach((element, index) => {
   element.style.transitionDelay = `${Math.min(index % 3, 2) * 90}ms`;
   revealObserver.observe(element);
+});
+
+const motionObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => entry.target.classList.toggle('motion-active', entry.isIntersecting));
+}, { rootMargin: '120px 0px', threshold: 0 });
+
+document.querySelectorAll('.hero, .marquee, .experience, .science').forEach((section) => motionObserver.observe(section));
+
+document.addEventListener('visibilitychange', () => {
+  document.documentElement.classList.toggle('page-hidden', document.hidden);
 });
 
 document.querySelectorAll('[data-scroll]').forEach((button) => {
